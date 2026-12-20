@@ -1,0 +1,24 @@
+Mathématiques — Terminale spécialité
+Livre et compléments numériques (F.X. Josse-Michaux, CC BY-NC-ND)
+=====================================================================
+
+Ce dossier est complet : il suffit de le copier (clé USB, ENT, Drive…)
+sans rien changer à son organisation.
+
+  Livre_Terminale.pdf   le livre : cours, exercices, corrigés.
+                        Les liens du PDF ouvrent les fichiers de ce dossier :
+                        garder le PDF à cette place, à côté des dossiers.
+  index.html            page d'accueil des compléments, chapitre par chapitre
+                        (à ouvrir dans un navigateur).
+  QCM/                  un QCM d'auto-évaluation par chapitre (fonctionne hors ligne).
+  Outils/15_Methodes_Numeriques/
+      animations/       les méthodes numériques animées (hors ligne).
+      python/           les scripts Python du livre.
+      notebooks/        un notebook Jupyter par chapitre (+ corrigés exécutés).
+
+Ouvrir un notebook
+  - Avec Internet : depuis index.html, bouton « Notebook » (s'ouvre dans Basthon,
+    sans compte ni installation).
+  - Sans Internet : ouvrir le fichier .ipynb avec Jupyter, ou l'importer
+    dans Capytale ou Basthon (menu Fichier > Ouvrir).
+  Exécuter les cellules dans l'ordre avec Maj + Entrée.

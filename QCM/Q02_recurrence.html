@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QCM -- Récurrence et comportement global d'une suite</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--muted:#5b6578;--line:#d9dee7;--accent:#b35a00;--accent-soft:#fdf0e3;--ok:#14803c;--ok-soft:#e3f5ea;--ko:#b3261e;--ko-soft:#fbe9e7;--ink-soft:#eef1f6;--teal:#006e78}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a202a;--fg:#e8ecf3;--muted:#9aa5b8;--line:#2d3644;--accent:#ffb366;--accent-soft:#3a2a1a;--ok:#5fd18a;--ok-soft:#16301f;--ko:#ff8b82;--ko-soft:#3a1d1b;--ink-soft:#222a36;--teal:#5fc8d0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 50px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.5rem;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:0 9px}
+.tag.pre{border-color:var(--teal);color:var(--teal)}
+.track{height:7px;background:var(--ink-soft);border-radius:4px;overflow:hidden;margin:10px 0}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.stmt{font-size:1.05rem;margin:8px 0 14px;overflow-x:auto}
+.opts{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;overflow-x:auto}
+.opt:hover{border-color:var(--accent)}
+.opt .l{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink-soft);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.done .opt{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)} .opt.good .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--ko);background:var(--ko-soft)} .opt.bad .l{background:var(--ko);color:#fff}
+.exp{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ink-soft);font-size:.95rem}
+.exp b.ok{color:var(--ok)} .exp b.ko{color:var(--ko)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+button.main{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+.score{font-size:1.3rem;font-weight:700}
+.notion{border-left:4px solid var(--line);padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;background:var(--card)}
+.notion.ok{border-color:var(--ok)} .notion.mid{border-color:#e0a800} .notion.ko{border-color:var(--ko)}
+.notion h3{margin:0 0 4px;font-size:1rem}
+.notion .where{font-size:.9rem;color:var(--muted)}
+.notion a{color:var(--teal);margin-right:12px;font-size:.92rem}
+.legend{font-size:.85rem;color:var(--muted)}
+footer{text-align:center;font-size:.75rem;color:var(--muted);margin-top:20px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],macros:{e:'\\mathrm{e}',d:'\\mathrm{d}',ls:'\\leqslant',gs:'\\geqslant',R:'\\mathbb{R}',N:'\\mathbb{N}',varsum:'\\sum',ve:['\\overrightarrow{#1}',1],ol:['\\overline{#1}',1],norm:['\\left\\lVert #1\\right\\rVert',1]}},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head><body>
+<div class="wrap">
+  <header>
+    <h1>QCM -- Récurrence et comportement global d'une suite</h1>
+    <p class="sub">Terminale spécialité · auto-évaluation sur les attendus du programme · une seule bonne réponse par question</p>
+  </header>
+
+  <section class="card" id="start">
+    <p>10 questions. Les questions marquées <span class="tag pre">prérequis</span> portent sur ce qu'il faut savoir <em>avant</em> le chapitre (programme de 1ère ou chapitres précédents) ; les autres sur le chapitre lui-même.</p>
+    <p>Après chaque réponse, la correction s'affiche. À la fin, un <strong>bilan par notion</strong> indique ce qui est acquis et, sinon, quelle partie du livre revoir et des vidéos pour s'entraîner.</p>
+    <p><label><input type="checkbox" id="onlypre"> Seulement les questions de prérequis (à faire avant le chapitre)</label></p>
+    <div class="actions"><button class="main" id="go">Commencer</button></div>
+  </section>
+
+  <section class="card hidden" id="play">
+    <div class="top"><span id="prog"></span><span id="tag" class="tag"></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="stmt" id="stmt"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp hidden" id="exp"></div>
+    <div class="actions"><button class="main hidden" id="next">Question suivante</button></div>
+  </section>
+
+  <section class="hidden" id="end">
+    <div class="card"><div class="score" id="score"></div><p class="legend">Bilan par notion : <span style="color:var(--ok)">■</span> acquis · <span style="color:#e0a800">■</span> fragile · <span style="color:var(--ko)">■</span> à revoir.</p></div>
+    <div id="bilan"></div>
+    <div class="actions"><button class="alt" id="again">Recommencer</button></div>
+  </section>
+  <footer>FXJM -- Mathématiques Terminale (CC BY-NC-ND). Les liens vidéo lancent une recherche sur la chaîne d'Yvan Monka (m@ths et tiques) et sur jaicompris.com.</footer>
+</div>
+<script>
+const CHAP="Q02_recurrence";
+const NOTIONS={"suites1": {"t": "Suites arithmétiques et géométriques (1ère)", "ou": "les rappels de 1ère (page « The story so far » du chapitre)", "kw": "suites arithmetiques geometriques", "pre": true}, "rec": {"t": "Raisonnement par récurrence", "ou": "partie I (Raisonnement par récurrence)", "kw": "raisonnement par recurrence", "pre": false}, "var": {"t": "Sens de variation", "ou": "partie II.a (Sens de variation)", "kw": "sens de variation d'une suite", "pre": false}, "born": {"t": "Suites majorées, minorées, bornées", "ou": "parties II.b et II.c (suites bornées, suites \\(u_{n+1}=f(u_n)\\))", "kw": "suite majoree minoree bornee", "pre": false}};
+const QUESTIONS=[{"n": "suites1", "s": "\\((u_n)\\) est géométrique de raison \\(q=2\\) et \\(u_0=3\\). Alors \\(u_5=\\)", "o": ["\\(13\\)", "\\(96\\)", "\\(48\\)", "\\(30\\)"], "c": 1, "e": "\\(u_n=u_0\\,q^n=3\\times2^5=96\\)."}, {"n": "suites1", "s": "\\(1+2+3+\\dots+100=\\)", "o": ["\\(5\\,000\\)", "\\(5\\,050\\)", "\\(10\\,100\\)", "\\(10\\,000\\)"], "c": 1, "e": "\\(1+\\dots+n=\\dfrac{n(n+1)}{2}=\\dfrac{100\\times101}2\\)."}, {"n": "rec", "s": "Dans une démonstration par récurrence, l'hérédité consiste à montrer que :", "o": ["\\(P(0)\\) est vraie", "\\(P(n)\\) est vraie pour tout \\(n\\)", "si \\(P(n)\\) est vraie pour un \\(n\\) donné, alors \\(P(n+1)\\) est vraie", "\\(P(n+1)\\) est vraie"], "c": 2, "e": "On suppose \\(P(n)\\) (hypothèse de récurrence) et on démontre \\(P(n+1)\\)."}, {"n": "rec", "s": "On veut montrer \\(P(n)\\) : « \\(2^n\\gs n+1\\) » pour tout \\(n\\in\\N\\). L'initialisation consiste à vérifier :", "o": ["\\(2^1\\gs2\\)", "\\(2^0\\gs1\\)", "\\(2^{n+1}\\gs n+2\\)", "rien, c'est évident"], "c": 1, "e": "On vérifie la propriété au premier rang, ici \\(n=0\\) : \\(2^0=1\\gs0+1\\)."}, {"n": "rec", "s": "\\(u_0=1\\) et \\(u_{n+1}=2u_n+1\\). Par récurrence, on montre que \\(u_n=\\)", "o": ["\\(2^n\\)", "\\(2^{n+1}-1\\)", "\\(2n+1\\)", "\\(2^n+1\\)"], "c": 1, "e": "\\(2^{0+1}-1=1\\) ; si \\(u_n=2^{n+1}-1\\), alors \\(u_{n+1}=2(2^{n+1}-1)+1=2^{n+2}-1\\)."}, {"n": "rec", "s": "L'inégalité de Bernoulli affirme que, pour \\(x\\gs0\\) et \\(n\\in\\N\\) :", "o": ["\\((1+x)^n\\ls1+nx\\)", "\\((1+x)^n\\gs1+nx\\)", "\\((1+x)^n=1+nx\\)", "\\((1+x)^n\\gs n^x\\)"], "c": 1, "e": "\\((1+x)^n\\gs1+nx\\), démontrée par récurrence dans le cours."}, {"n": "var", "s": "\\(u_n=n^2-10n\\). Le signe de \\(u_{n+1}-u_n=2n-9\\) montre que \\((u_n)\\) est :", "o": ["croissante", "décroissante", "croissante à partir du rang \\(5\\)", "constante"], "c": 2, "e": "\\(2n-9>0\\iff n\\gs5\\) : la suite est croissante à partir du rang \\(5\\)."}, {"n": "var", "s": "\\(u_n=\\dfrac{3^n}{n+1}\\) (\\(u_n>0\\)). Pour étudier ses variations, la méthode la plus adaptée est :", "o": ["le signe de \\(u_{n+1}-u_n\\)", "la comparaison de \\(\\dfrac{u_{n+1}}{u_n}\\) à \\(1\\)", "la dérivée de \\(n\\mapsto3^n\\)", "le TVI"], "c": 1, "e": "Avec des puissances et des produits, le quotient se simplifie : \\(\\dfrac{u_{n+1}}{u_n}=\\dfrac{3(n+1)}{n+2}>1\\)."}, {"n": "born", "s": "Une suite croissante est toujours :", "o": ["majorée", "minorée par son premier terme", "bornée", "convergente"], "c": 1, "e": "Si \\((u_n)\\) est croissante, \\(u_n\\gs u_{n_0}\\) pour tout \\(n\\gs n_0\\)."}, {"n": "born", "s": "\\(u_0=1\\), \\(u_{n+1}=\\frac12u_n+2\\) avec \\(f(x)=\\frac12x+2\\) croissante. Pour montrer \\(u_n\\ls u_{n+1}\\ls4\\), l'hérédité utilise :", "o": ["\\(f\\) est croissante, donc conserve l'ordre, et \\(f(4)=4\\)", "\\(f\\) est décroissante", "le TVI", "\\(u_n\\) est géométrique"], "c": 0, "e": "De \\(u_n\\ls u_{n+1}\\ls4\\), la croissance de \\(f\\) donne \\(f(u_n)\\ls f(u_{n+1})\\ls f(4)\\), c'est-à-dire \\(u_{n+1}\\ls u_{n+2}\\ls4\\)."}];
+const $=id=>document.getElementById(id);
+let list=[],i=0,res={};
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function typeset(){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise();}
+function start(){
+  const only=$('onlypre').checked;
+  list=QUESTIONS.filter(q=>!only||NOTIONS[q.n].pre).map(q=>{const order=shuffle(q.o.map((_,k)=>k));return {...q,order};});
+  i=0;res={};$('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');show();
+}
+function show(){
+  const q=list[i], N=NOTIONS[q.n];
+  $('prog').textContent=`Question ${i+1} / ${list.length}`;
+  $('tag').textContent=N.pre?'prérequis · '+N.t:N.t; $('tag').className='tag'+(N.pre?' pre':'');
+  $('fill').style.width=(100*i/list.length)+'%';
+  $('stmt').innerHTML=q.s; $('exp').classList.add('hidden'); $('next').classList.add('hidden');
+  const box=$('opts'); box.innerHTML=''; box.parentElement.classList.remove('done');
+  q.order.forEach((k,pos)=>{const b=document.createElement('button');b.className='opt';
+    b.innerHTML=`<span class="l">${'ABCD'[pos]}</span><span>${q.o[k]}</span>`;b.onclick=()=>answer(k,b);box.appendChild(b);});
+  typeset();
+}
+function answer(k,btn){
+  const card=$('play'); if(card.classList.contains('done'))return; card.classList.add('done');
+  const q=list[i], ok=(k===q.c);
+  [...$('opts').children].forEach((b,pos)=>{if(q.order[pos]===q.c)b.classList.add('good');});
+  if(!ok)btn.classList.add('bad');
+  (res[q.n]=res[q.n]||{ok:0,n:0}); res[q.n].n++; if(ok)res[q.n].ok++;
+  $('exp').innerHTML=(ok?'<b class="ok">Exact.</b> ':'<b class="ko">Non.</b> ')+q.e; $('exp').classList.remove('hidden');
+  $('next').textContent=i<list.length-1?'Question suivante':'Voir le bilan'; $('next').classList.remove('hidden'); typeset();
+}
+function next(){ $('play').classList.remove('done'); i++; if(i<list.length)show(); else end(); }
+function links(N){
+  const kw=encodeURIComponent(N.kw).replace(/%20/g,'+');
+  return `<a href="https://www.youtube.com/results?search_query=Yvan+Monka+${kw}" target="_blank" rel="noopener">▶ Vidéos m@ths et tiques</a>`+
+         `<a href="https://www.google.com/search?q=site%3Ajaicompris.com+${kw}" target="_blank" rel="noopener">▶ jaicompris.com</a>`;
+}
+function end(){
+  $('play').classList.add('hidden'); $('end').classList.remove('hidden');
+  let tot=0,good=0; Object.values(res).forEach(r=>{tot+=r.n;good+=r.ok;});
+  $('score').textContent=`Score : ${good} / ${tot}`;
+  const keys=Object.keys(res).sort((a,b)=>(res[a].ok/res[a].n)-(res[b].ok/res[b].n));
+  $('bilan').innerHTML=keys.map(k=>{const r=res[k],N=NOTIONS[k],t=r.ok/r.n;
+    const cls=t===1?'ok':t>=0.5?'mid':'ko';
+    const conseil=t===1?'Acquis.':(N.pre?`À revoir avant le chapitre : ${N.ou}.`:`À retravailler dans le livre : ${N.ou}.`);
+    return `<div class="notion ${cls}"><h3>${N.t} -- ${r.ok}/${r.n}</h3><div class="where">${conseil}</div>${t<1?'<div>'+links(N)+'</div>':''}</div>`;}).join('');
+  typeset();
+}
+$('go').onclick=start; $('next').onclick=next; $('again').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden');};
+</script>
+</body></html>

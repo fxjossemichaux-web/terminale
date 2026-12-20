@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Méthode de Monte-Carlo</title>
+<style>
+:root{--orange:#b35a00;--orange2:#f39c12;--ink:#222;--muted:#666;--bg:#fffaf3;--blue:#1f5fa8;--green:#2e8b57;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--orange);color:#fff;padding:14px 22px}
+header h1{margin:0;font-size:1.35rem;font-weight:600}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:1100px;margin:0 auto;padding:16px 18px 30px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #eadfce;border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.ctrl label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 3px}
+.ctrl input[type=range]{width:100%;accent-color:var(--orange)}
+.ctrl select{width:100%;padding:5px;border-radius:6px;border:1px solid #ccc;font-size:.9rem}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--orange);color:#fff;border:0;border-radius:6px;padding:7px 12px;font-size:.9rem;cursor:pointer}
+button.sec{background:#fff;color:var(--orange);border:1px solid var(--orange)}
+button:disabled{opacity:.45;cursor:default}
+.val{font-weight:600;color:var(--orange)}
+.out{font-family:Consolas,Menlo,monospace;font-size:.85rem;background:#faf6ef;border-radius:6px;padding:8px;margin-top:12px;white-space:pre-wrap;line-height:1.45}
+.note{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:10px}
+footer{text-align:center;font-size:.75rem;color:var(--muted);padding-bottom:14px}
+</style></head>
+<body>
+<header><h1>Méthode de Monte-Carlo</h1><p>Estimer une aire en tirant des points au hasard (1ère : aire sous la parabole, π ; Terminale : intégrales)</p></header>
+<main>
+  <div class="card"><canvas id="cv"></canvas></div>
+  <div class="card ctrl">
+
+    <label>Expérience</label>
+    <select id="ex"><option value="pi">Quart de disque → π</option><option value="par">Sous la parabole y = x² → 1/3</option><option value="exp">Sous y = e^(−x²) → ∫₀¹</option></select>
+    <label>Points par image : <span class="val" id="vv"></span></label><input type="range" id="v" min="0" max="4" step="1" value="1">
+    <div class="btns"><button id="play">▶ Lancer</button><button class="sec" id="stop">❚❚ Pause</button><button class="sec" id="reset">Effacer</button></div>
+    <div class="out" id="out"></div>
+    <canvas id="cv2"></canvas>
+    <div class="note">Le petit graphique montre l'évolution de l'estimation avec le nombre de points : elle fluctue autour de la valeur exacte, de moins en moins (loi des grands nombres).</div>
+  </div>
+</main>
+<footer>Mathématiques Terminale -- Méthodes numériques -- FXJM (CC BY-NC-ND)</footer>
+<script>
+function setupCanvas(id, w, h){
+  const c=document.getElementById(id), r=window.devicePixelRatio||1;
+  c.width=w*r; c.height=h*r; const g=c.getContext('2d'); g.scale(r,r);
+  return {c, g, w, h};
+}
+function frame(cv, xmin, xmax, ymin, ymax, pad){
+  pad = pad||{l:40,r:12,t:12,b:28};
+  const W=cv.w-pad.l-pad.r, H=cv.h-pad.t-pad.b;
+  return {
+    X:x=>pad.l+(x-xmin)/(xmax-xmin)*W, Y:y=>pad.t+(ymax-y)/(ymax-ymin)*H,
+    xmin,xmax,ymin,ymax,pad,W,H
+  };
+}
+function nice(step){const p=Math.pow(10,Math.floor(Math.log10(step)));const m=step/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function axes(cv, F, opt){
+  opt=opt||{}; const g=cv.g;
+  g.clearRect(0,0,cv.w,cv.h);
+  g.font='11px sans-serif'; g.lineWidth=1;
+  const sx=opt.sx||nice((F.xmax-F.xmin)/8), sy=opt.sy||nice((F.ymax-F.ymin)/6);
+  g.strokeStyle='#eee'; g.fillStyle='#777';
+  for(let x=Math.ceil(F.xmin/sx)*sx;x<=F.xmax+1e-9;x+=sx){g.beginPath();g.moveTo(F.X(x),F.Y(F.ymin));g.lineTo(F.X(x),F.Y(F.ymax));g.stroke();
+    g.textAlign='center';g.fillText(+x.toFixed(6),F.X(x),cv.h-F.pad.b+14);}
+  for(let y=Math.ceil(F.ymin/sy)*sy;y<=F.ymax+1e-9;y+=sy){g.beginPath();g.moveTo(F.X(F.xmin),F.Y(y));g.lineTo(F.X(F.xmax),F.Y(y));g.stroke();
+    g.textAlign='right';g.fillText(+y.toFixed(6),F.pad.l-5,F.Y(y)+4);}
+  g.strokeStyle='#444'; g.lineWidth=1.2;
+  const y0=Math.min(Math.max(0,F.ymin),F.ymax), x0=Math.min(Math.max(0,F.xmin),F.xmax);
+  g.beginPath();g.moveTo(F.X(F.xmin),F.Y(y0));g.lineTo(F.X(F.xmax),F.Y(y0));g.stroke();
+  g.beginPath();g.moveTo(F.X(x0),F.Y(F.ymin));g.lineTo(F.X(x0),F.Y(F.ymax));g.stroke();
+}
+function plot(cv,F,f,color,width,a,b){
+  const g=cv.g; a=(a===undefined)?F.xmin:a; b=(b===undefined)?F.xmax:b;
+  g.strokeStyle=color||'#1f5fa8'; g.lineWidth=width||2; g.beginPath();
+  let first=true;
+  for(let i=0;i<=600;i++){const x=a+(b-a)*i/600, y=f(x);
+    if(!isFinite(y)||y>F.ymax+5*(F.ymax-F.ymin)||y<F.ymin-5*(F.ymax-F.ymin)){first=true;continue;}
+    if(first){g.moveTo(F.X(x),F.Y(y));first=false}else g.lineTo(F.X(x),F.Y(y));}
+  g.stroke();
+}
+function line(cv,F,x1,y1,x2,y2,color,width,dash){const g=cv.g;g.save();g.strokeStyle=color;g.lineWidth=width||1.5;if(dash)g.setLineDash(dash);
+  g.beginPath();g.moveTo(F.X(x1),F.Y(y1));g.lineTo(F.X(x2),F.Y(y2));g.stroke();g.restore();}
+function dot(cv,F,x,y,color,r){const g=cv.g;g.fillStyle=color;g.beginPath();g.arc(F.X(x),F.Y(y),r||4,0,2*Math.PI);g.fill();}
+function label(cv,F,x,y,txt,color,dx,dy){const g=cv.g;g.fillStyle=color||'#222';g.font='12px sans-serif';g.textAlign='left';g.fillText(txt,F.X(x)+(dx||5),F.Y(y)+(dy||-5));}
+function fmt(x,d){return (+x).toFixed(d===undefined?6:d);}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+const CW=520, CH=520;
+
+const cv=setupCanvas('cv',CW,CH); const cv2=setupCanvas('cv2',270,150); const el=id=>document.getElementById(id);
+const EX={pi:[(x,y)=>x*x+y*y<=1,x=>Math.sqrt(1-x*x),4,Math.PI],par:[(x,y)=>y<=x*x,x=>x*x,1,1/3],exp:[(x,y)=>y<=Math.exp(-x*x),x=>Math.exp(-x*x),1,0.7468241328]};
+const V=[10,50,200,1000,5000]; let N,K,hist,timer=null;
+function reset(){N=0;K=0;hist=[];const g=cv.g;g.clearRect(0,0,CW,CH);
+  const F=frame(cv,0,1,0,1,{l:30,r:10,t:10,b:25});axes(cv,F,{sx:0.2,sy:0.2});plot(cv,F,EX[el('ex').value][1],'#1f5fa8',2.5,0,1);info();}
+function tick(){const [test,f,m,vraie]=EX[el('ex').value]; const F=frame(cv,0,1,0,1,{l:30,r:10,t:10,b:25}); const g=cv.g;
+  for(let i=0;i<V[+el('v').value];i++){const x=Math.random(),y=Math.random(),ok=test(x,y);N++;if(ok)K++;
+    g.fillStyle=ok?'rgba(192,57,43,0.7)':'rgba(31,95,168,0.5)';g.fillRect(F.X(x)-1,F.Y(y)-1,2,2);}
+  hist.push(m*K/N); info();}
+function info(){const [test,f,m,vraie]=EX[el('ex').value]; el('vv').textContent=V[+el('v').value];
+  const est=N?m*K/N:0; el('out').textContent=`points tirés N = ${N}\npoints sous la courbe = ${K}\nestimation = ${fmt(est,5)}\nvaleur exacte = ${fmt(vraie,5)}\n\nl'erreur est de l'ordre de 1/√N :\nil faut 100 fois plus de points\npour gagner une décimale.`;
+  const F=frame(cv2,0,Math.max(10,hist.length),vraie*0.85,vraie*1.15,{l:38,r:6,t:6,b:20}); axes(cv2,F);
+  line(cv2,F,0,vraie,F.xmax,vraie,'#2e8b57',1.5,[4,3]); const g=cv2.g; g.strokeStyle='#b35a00';g.lineWidth=1.5;g.beginPath();
+  hist.forEach((v,i)=>{const y=Math.min(Math.max(v,F.ymin),F.ymax); i?g.lineTo(F.X(i+1),F.Y(y)):g.moveTo(F.X(i+1),F.Y(y));}); g.stroke();}
+el('play').onclick=()=>{if(!timer)timer=setInterval(tick,60);}; el('stop').onclick=()=>{clearInterval(timer);timer=null;};
+el('reset').onclick=()=>{el('stop').onclick();reset();}; el('ex').onchange=()=>{el('stop').onclick();reset();}; el('v').oninput=info; reset();
+</script>
+</body></html>

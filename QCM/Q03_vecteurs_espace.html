@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QCM -- Vecteurs, droites et plans de l'espace</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--muted:#5b6578;--line:#d9dee7;--accent:#b35a00;--accent-soft:#fdf0e3;--ok:#14803c;--ok-soft:#e3f5ea;--ko:#b3261e;--ko-soft:#fbe9e7;--ink-soft:#eef1f6;--teal:#006e78}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a202a;--fg:#e8ecf3;--muted:#9aa5b8;--line:#2d3644;--accent:#ffb366;--accent-soft:#3a2a1a;--ok:#5fd18a;--ok-soft:#16301f;--ko:#ff8b82;--ko-soft:#3a1d1b;--ink-soft:#222a36;--teal:#5fc8d0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 50px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.5rem;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.tag{border:1px solid var(--line);border-radius:999px;padding:0 9px}
+.tag.pre{border-color:var(--teal);color:var(--teal)}
+.track{height:7px;background:var(--ink-soft);border-radius:4px;overflow:hidden;margin:10px 0}
+.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+.stmt{font-size:1.05rem;margin:8px 0 14px;overflow-x:auto}
+.opts{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;overflow-x:auto}
+.opt:hover{border-color:var(--accent)}
+.opt .l{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink-soft);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.done .opt{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)} .opt.good .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--ko);background:var(--ko-soft)} .opt.bad .l{background:var(--ko);color:#fff}
+.exp{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:var(--ink-soft);font-size:.95rem}
+.exp b.ok{color:var(--ok)} .exp b.ko{color:var(--ko)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+button.main{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+.score{font-size:1.3rem;font-weight:700}
+.notion{border-left:4px solid var(--line);padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;background:var(--card)}
+.notion.ok{border-color:var(--ok)} .notion.mid{border-color:#e0a800} .notion.ko{border-color:var(--ko)}
+.notion h3{margin:0 0 4px;font-size:1rem}
+.notion .where{font-size:.9rem;color:var(--muted)}
+.notion a{color:var(--teal);margin-right:12px;font-size:.92rem}
+.legend{font-size:.85rem;color:var(--muted)}
+footer{text-align:center;font-size:.75rem;color:var(--muted);margin-top:20px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],macros:{e:'\\mathrm{e}',d:'\\mathrm{d}',ls:'\\leqslant',gs:'\\geqslant',R:'\\mathbb{R}',N:'\\mathbb{N}',varsum:'\\sum',ve:['\\overrightarrow{#1}',1],ol:['\\overline{#1}',1],norm:['\\left\\lVert #1\\right\\rVert',1]}},svg:{fontCache:'global'}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+</head><body>
+<div class="wrap">
+  <header>
+    <h1>QCM -- Vecteurs, droites et plans de l'espace</h1>
+    <p class="sub">Terminale spécialité · auto-évaluation sur les attendus du programme · une seule bonne réponse par question</p>
+  </header>
+
+  <section class="card" id="start">
+    <p>10 questions. Les questions marquées <span class="tag pre">prérequis</span> portent sur ce qu'il faut savoir <em>avant</em> le chapitre (programme de 1ère ou chapitres précédents) ; les autres sur le chapitre lui-même.</p>
+    <p>Après chaque réponse, la correction s'affiche. À la fin, un <strong>bilan par notion</strong> indique ce qui est acquis et, sinon, quelle partie du livre revoir et des vidéos pour s'entraîner.</p>
+    <p><label><input type="checkbox" id="onlypre"> Seulement les questions de prérequis (à faire avant le chapitre)</label></p>
+    <div class="actions"><button class="main" id="go">Commencer</button></div>
+  </section>
+
+  <section class="card hidden" id="play">
+    <div class="top"><span id="prog"></span><span id="tag" class="tag"></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="stmt" id="stmt"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp hidden" id="exp"></div>
+    <div class="actions"><button class="main hidden" id="next">Question suivante</button></div>
+  </section>
+
+  <section class="hidden" id="end">
+    <div class="card"><div class="score" id="score"></div><p class="legend">Bilan par notion : <span style="color:var(--ok)">■</span> acquis · <span style="color:#e0a800">■</span> fragile · <span style="color:var(--ko)">■</span> à revoir.</p></div>
+    <div id="bilan"></div>
+    <div class="actions"><button class="alt" id="again">Recommencer</button></div>
+  </section>
+  <footer>FXJM -- Mathématiques Terminale (CC BY-NC-ND). Les liens vidéo lancent une recherche sur la chaîne d'Yvan Monka (m@ths et tiques) et sur jaicompris.com.</footer>
+</div>
+<script>
+const CHAP="Q03_vecteurs_espace";
+const NOTIONS={"vec1": {"t": "Vecteurs et colinéarité (Seconde, 1ère)", "ou": "les rappels (page « The story so far » du chapitre)", "kw": "vecteurs colinearite", "pre": true}, "comb": {"t": "Combinaisons linéaires", "ou": "partie I (Vecteurs de l'espace)", "kw": "vecteurs de l'espace combinaison lineaire", "pre": false}, "copl": {"t": "Colinéarité, coplanarité, bases", "ou": "partie II (Colinéarité, coplanarité)", "kw": "vecteurs coplanaires base de l'espace", "pre": false}, "pos": {"t": "Positions relatives", "ou": "partie III (Positions relatives)", "kw": "positions relatives droites plans espace", "pre": false}};
+const QUESTIONS=[{"n": "vec1", "s": "\\(\\ve{AB}+\\ve{BC}+\\ve{CA}=\\)", "o": ["\\(\\ve{AC}\\)", "\\(2\\ve{AC}\\)", "\\(\\vec 0\\)", "\\(\\ve{BA}\\)"], "c": 2, "e": "Chasles : \\(\\ve{AB}+\\ve{BC}=\\ve{AC}\\), et \\(\\ve{AC}+\\ve{CA}=\\vec0\\)."}, {"n": "vec1", "s": "Dans le plan, \\(\\vec u(2;-3)\\) et \\(\\vec v(-4;k)\\) sont colinéaires pour :", "o": ["\\(k=6\\)", "\\(k=-6\\)", "\\(k=3\\)", "\\(k=\\frac83\\)"], "c": 0, "e": "\\(\\det=2k-(-3)(-4)=2k-12=0\\iff k=6\\) ; on a \\(\\vec v=-2\\vec u\\)."}, {"n": "comb", "s": "\\(ABCDEFGH\\) est un cube. \\(\\ve{AB}+\\ve{AD}+\\ve{AE}=\\)", "o": ["\\(\\ve{AC}\\)", "\\(\\ve{AG}\\)", "\\(\\ve{AH}\\)", "\\(\\ve{AF}\\)"], "c": 1, "e": "\\(\\ve{AB}+\\ve{AD}=\\ve{AC}\\) et \\(\\ve{AC}+\\ve{CG}=\\ve{AG}\\) avec \\(\\ve{CG}=\\ve{AE}\\)."}, {"n": "comb", "s": "Dans le cube \\(ABCDEFGH\\), \\(\\ve{EG}=\\)", "o": ["\\(\\ve{AB}+\\ve{AD}\\)", "\\(\\ve{AB}+\\ve{AE}\\)", "\\(\\ve{AE}+\\ve{AD}\\)", "\\(\\ve{AB}-\\ve{AD}\\)"], "c": 0, "e": "\\(\\ve{EG}=\\ve{AC}=\\ve{AB}+\\ve{AD}\\) (\\(ACGE\\) est un rectangle)."}, {"n": "copl", "s": "Trois vecteurs \\(\\vec u\\), \\(\\vec v\\), \\(\\vec w\\) sont coplanaires lorsque :", "o": ["ils sont deux à deux colinéaires", "l'un est combinaison linéaire des deux autres (\\(\\vec u,\\vec v\\) non colinéaires)", "ils sont orthogonaux", "ils ont la même norme"], "c": 1, "e": "\\(\\vec w=a\\vec u+b\\vec v\\) : les trois vecteurs ont des représentants dans un même plan."}, {"n": "copl", "s": "Une base de l'espace est formée de :", "o": ["deux vecteurs non colinéaires", "trois vecteurs non coplanaires", "trois vecteurs non nuls", "quatre vecteurs"], "c": 1, "e": "Tout vecteur de l'espace s'écrit alors de façon unique \\(x\\vec i+y\\vec j+z\\vec k\\)."}, {"n": "copl", "s": "\\(\\vec u\\), \\(\\vec v\\) non colinéaires. \\(\\vec w=2\\vec u-\\vec v\\). Alors \\((\\vec u,\\vec v,\\vec w)\\) :", "o": ["est une base de l'espace", "n'est pas une base : les vecteurs sont coplanaires", "est formée de vecteurs colinéaires", "on ne peut pas savoir"], "c": 1, "e": "\\(\\vec w\\) est combinaison linéaire de \\(\\vec u\\) et \\(\\vec v\\) : la famille est liée."}, {"n": "pos", "s": "Deux droites de l'espace non parallèles :", "o": ["sont toujours sécantes", "peuvent être non coplanaires", "sont toujours orthogonales", "sont confondues"], "c": 1, "e": "Dans l'espace, deux droites non coplanaires ne sont ni parallèles ni sécantes (exemple : deux arêtes « gauches » d'un cube)."}, {"n": "pos", "s": "Deux plans de l'espace distincts et non parallèles :", "o": ["n'ont aucun point commun", "sont sécants selon une droite", "sont sécants en un point", "sont orthogonaux"], "c": 1, "e": "Deux plans sécants se coupent selon une droite."}, {"n": "pos", "s": "Une droite \\(d\\) est parallèle à un plan \\(\\mathcal P\\) si :", "o": ["un vecteur directeur de \\(d\\) est orthogonal à \\(\\mathcal P\\)", "\\(d\\) est parallèle à une droite de \\(\\mathcal P\\)", "\\(d\\) coupe \\(\\mathcal P\\)", "\\(d\\) passe par un point de \\(\\mathcal P\\)"], "c": 1, "e": "Un vecteur directeur de \\(d\\) est alors combinaison linéaire de deux vecteurs directeurs de \\(\\mathcal P\\)."}];
+const $=id=>document.getElementById(id);
+let list=[],i=0,res={};
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function typeset(){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise();}
+function start(){
+  const only=$('onlypre').checked;
+  list=QUESTIONS.filter(q=>!only||NOTIONS[q.n].pre).map(q=>{const order=shuffle(q.o.map((_,k)=>k));return {...q,order};});
+  i=0;res={};$('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');show();
+}
+function show(){
+  const q=list[i], N=NOTIONS[q.n];
+  $('prog').textContent=`Question ${i+1} / ${list.length}`;
+  $('tag').textContent=N.pre?'prérequis · '+N.t:N.t; $('tag').className='tag'+(N.pre?' pre':'');
+  $('fill').style.width=(100*i/list.length)+'%';
+  $('stmt').innerHTML=q.s; $('exp').classList.add('hidden'); $('next').classList.add('hidden');
+  const box=$('opts'); box.innerHTML=''; box.parentElement.classList.remove('done');
+  q.order.forEach((k,pos)=>{const b=document.createElement('button');b.className='opt';
+    b.innerHTML=`<span class="l">${'ABCD'[pos]}</span><span>${q.o[k]}</span>`;b.onclick=()=>answer(k,b);box.appendChild(b);});
+  typeset();
+}
+function answer(k,btn){
+  const card=$('play'); if(card.classList.contains('done'))return; card.classList.add('done');
+  const q=list[i], ok=(k===q.c);
+  [...$('opts').children].forEach((b,pos)=>{if(q.order[pos]===q.c)b.classList.add('good');});
+  if(!ok)btn.classList.add('bad');
+  (res[q.n]=res[q.n]||{ok:0,n:0}); res[q.n].n++; if(ok)res[q.n].ok++;
+  $('exp').innerHTML=(ok?'<b class="ok">Exact.</b> ':'<b class="ko">Non.</b> ')+q.e; $('exp').classList.remove('hidden');
+  $('next').textContent=i<list.length-1?'Question suivante':'Voir le bilan'; $('next').classList.remove('hidden'); typeset();
+}
+function next(){ $('play').classList.remove('done'); i++; if(i<list.length)show(); else end(); }
+function links(N){
+  const kw=encodeURIComponent(N.kw).replace(/%20/g,'+');
+  return `<a href="https://www.youtube.com/results?search_query=Yvan+Monka+${kw}" target="_blank" rel="noopener">▶ Vidéos m@ths et tiques</a>`+
+         `<a href="https://www.google.com/search?q=site%3Ajaicompris.com+${kw}" target="_blank" rel="noopener">▶ jaicompris.com</a>`;
+}
+function end(){
+  $('play').classList.add('hidden'); $('end').classList.remove('hidden');
+  let tot=0,good=0; Object.values(res).forEach(r=>{tot+=r.n;good+=r.ok;});
+  $('score').textContent=`Score : ${good} / ${tot}`;
+  const keys=Object.keys(res).sort((a,b)=>(res[a].ok/res[a].n)-(res[b].ok/res[b].n));
+  $('bilan').innerHTML=keys.map(k=>{const r=res[k],N=NOTIONS[k],t=r.ok/r.n;
+    const cls=t===1?'ok':t>=0.5?'mid':'ko';
+    const conseil=t===1?'Acquis.':(N.pre?`À revoir avant le chapitre : ${N.ou}.`:`À retravailler dans le livre : ${N.ou}.`);
+    return `<div class="notion ${cls}"><h3>${N.t} -- ${r.ok}/${r.n}</h3><div class="where">${conseil}</div>${t<1?'<div>'+links(N)+'</div>':''}</div>`;}).join('');
+  typeset();
+}
+$('go').onclick=start; $('next').onclick=next; $('again').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden');};
+</script>
+</body></html>

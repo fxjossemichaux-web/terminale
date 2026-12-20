@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Méthodes numériques -- animations</title>
+<style>
+:root{--orange:#b35a00;--orange2:#f39c12;--ink:#222;--muted:#666;--bg:#fffaf3;--blue:#1f5fa8;--green:#2e8b57;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--orange);color:#fff;padding:14px 22px}
+header h1{margin:0;font-size:1.35rem;font-weight:600}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:1100px;margin:0 auto;padding:16px 18px 30px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #eadfce;border-radius:10px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.ctrl label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 3px}
+.ctrl input[type=range]{width:100%;accent-color:var(--orange)}
+.ctrl select{width:100%;padding:5px;border-radius:6px;border:1px solid #ccc;font-size:.9rem}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--orange);color:#fff;border:0;border-radius:6px;padding:7px 12px;font-size:.9rem;cursor:pointer}
+button.sec{background:#fff;color:var(--orange);border:1px solid var(--orange)}
+button:disabled{opacity:.45;cursor:default}
+.val{font-weight:600;color:var(--orange)}
+.out{font-family:Consolas,Menlo,monospace;font-size:.85rem;background:#faf6ef;border-radius:6px;padding:8px;margin-top:12px;white-space:pre-wrap;line-height:1.45}
+.note{font-size:.85rem;color:var(--muted);line-height:1.45;margin-top:10px}
+footer{text-align:center;font-size:.75rem;color:var(--muted);padding-bottom:14px}
+</style></head>
+<body>
+<header><h1>Méthodes numériques -- animations</h1><p>Terminale spécialité</p></header>
+<main>
+  <div class="card"><p>Choisir une animation dans la liste.</p></div>
+  <div class="card ctrl">
+<ul style='line-height:1.9'><li><b>Continuité, convexité</b> : <a href="dichotomie.html">Dichotomie : encadrer la solution du TVI</a> · <a href="newton.html">Méthode de Newton</a> · <a href="secantes.html">Sécantes et nombre dérivé</a></li><li><b>Limites de suites</b> : <a href="heron.html">Méthode de Héron</a></li><li><b>Équations différentielles</b> : <a href="euler.html">Méthode d'Euler</a></li><li><b>Calcul intégral</b> : <a href="integration.html">Rectangles, milieux, trapèzes</a> · <a href="monte_carlo.html">Méthode de Monte-Carlo</a></li><li><b>Trigonométrie</b> : <a href="archimede.html">Méthode d'Archimède pour π</a></li><li><b>Variables aléatoires</b> : <a href="galton.html">Planche de Galton</a></li><li><b>Loi des grands nombres</b> : <a href="echantillons.html">Échantillons et fluctuation des moyennes</a> · <a href="marche.html">Marche aléatoire</a></li></ul>
+    <div class="note"></div>
+  </div>
+</main>
+<footer>Mathématiques Terminale -- Méthodes numériques -- FXJM (CC BY-NC-ND)</footer>
+<script>
+function setupCanvas(id, w, h){
+  const c=document.getElementById(id), r=window.devicePixelRatio||1;
+  c.width=w*r; c.height=h*r; const g=c.getContext('2d'); g.scale(r,r);
+  return {c, g, w, h};
+}
+function frame(cv, xmin, xmax, ymin, ymax, pad){
+  pad = pad||{l:40,r:12,t:12,b:28};
+  const W=cv.w-pad.l-pad.r, H=cv.h-pad.t-pad.b;
+  return {
+    X:x=>pad.l+(x-xmin)/(xmax-xmin)*W, Y:y=>pad.t+(ymax-y)/(ymax-ymin)*H,
+    xmin,xmax,ymin,ymax,pad,W,H
+  };
+}
+function nice(step){const p=Math.pow(10,Math.floor(Math.log10(step)));const m=step/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function axes(cv, F, opt){
+  opt=opt||{}; const g=cv.g;
+  g.clearRect(0,0,cv.w,cv.h);
+  g.font='11px sans-serif'; g.lineWidth=1;
+  const sx=opt.sx||nice((F.xmax-F.xmin)/8), sy=opt.sy||nice((F.ymax-F.ymin)/6);
+  g.strokeStyle='#eee'; g.fillStyle='#777';
+  for(let x=Math.ceil(F.xmin/sx)*sx;x<=F.xmax+1e-9;x+=sx){g.beginPath();g.moveTo(F.X(x),F.Y(F.ymin));g.lineTo(F.X(x),F.Y(F.ymax));g.stroke();
+    g.textAlign='center';g.fillText(+x.toFixed(6),F.X(x),cv.h-F.pad.b+14);}
+  for(let y=Math.ceil(F.ymin/sy)*sy;y<=F.ymax+1e-9;y+=sy){g.beginPath();g.moveTo(F.X(F.xmin),F.Y(y));g.lineTo(F.X(F.xmax),F.Y(y));g.stroke();
+    g.textAlign='right';g.fillText(+y.toFixed(6),F.pad.l-5,F.Y(y)+4);}
+  g.strokeStyle='#444'; g.lineWidth=1.2;
+  const y0=Math.min(Math.max(0,F.ymin),F.ymax), x0=Math.min(Math.max(0,F.xmin),F.xmax);
+  g.beginPath();g.moveTo(F.X(F.xmin),F.Y(y0));g.lineTo(F.X(F.xmax),F.Y(y0));g.stroke();
+  g.beginPath();g.moveTo(F.X(x0),F.Y(F.ymin));g.lineTo(F.X(x0),F.Y(F.ymax));g.stroke();
+}
+function plot(cv,F,f,color,width,a,b){
+  const g=cv.g; a=(a===undefined)?F.xmin:a; b=(b===undefined)?F.xmax:b;
+  g.strokeStyle=color||'#1f5fa8'; g.lineWidth=width||2; g.beginPath();
+  let first=true;
+  for(let i=0;i<=600;i++){const x=a+(b-a)*i/600, y=f(x);
+    if(!isFinite(y)||y>F.ymax+5*(F.ymax-F.ymin)||y<F.ymin-5*(F.ymax-F.ymin)){first=true;continue;}
+    if(first){g.moveTo(F.X(x),F.Y(y));first=false}else g.lineTo(F.X(x),F.Y(y));}
+  g.stroke();
+}
+function line(cv,F,x1,y1,x2,y2,color,width,dash){const g=cv.g;g.save();g.strokeStyle=color;g.lineWidth=width||1.5;if(dash)g.setLineDash(dash);
+  g.beginPath();g.moveTo(F.X(x1),F.Y(y1));g.lineTo(F.X(x2),F.Y(y2));g.stroke();g.restore();}
+function dot(cv,F,x,y,color,r){const g=cv.g;g.fillStyle=color;g.beginPath();g.arc(F.X(x),F.Y(y),r||4,0,2*Math.PI);g.fill();}
+function label(cv,F,x,y,txt,color,dx,dy){const g=cv.g;g.fillStyle=color||'#222';g.font='12px sans-serif';g.textAlign='left';g.fillText(txt,F.X(x)+(dx||5),F.Y(y)+(dy||-5));}
+function fmt(x,d){return (+x).toFixed(d===undefined?6:d);}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+const CW=10, CH=10;
+
+</script>
+</body></html>
